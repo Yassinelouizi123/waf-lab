@@ -1,0 +1,18 @@
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+  custom-waf:
+    image: python:3.12-alpine
+    volumes:
+      - ./waf.py:/app/waf.py:ro
+    command: python /app/waf.py
+    environment:
+      BACKEND: http://dvwa:80
+    ports:
+      - "127.0.0.1:8001:8000"
+  modsecurity:
+    image: owasp/modsecurity-crs:nginx
+    environment:
+      BACKEND: http://dvwa:80
+    ports:
+      - "127.0.0.1:8002:8080"
